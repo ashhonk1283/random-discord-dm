@@ -1,0 +1,51 @@
+
+name: Random Discord DMs
+
+on:
+  schedule:
+    - cron: "2,7,12,17,22,27,32,37,42,47,52,57 * * * *"
+  workflow_dispatch:
+    inputs:
+      test_now:
+        description: "Send an immediate test DM"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: random-discord-dm
+  cancel-in-progress: false
+
+jobs:
+  send-random-dm:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Run the bot
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          DISCORD_USER_ID: ${{ secrets.DISCORD_USER_ID }}
+          TEST_NOW: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.test_now == 'true' }}
+        run: python bot.py
+
+      - name: Save the next scheduled time
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add schedule_state.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update random DM schedule"
+            git push
+          else
+            echo "No schedule-state changes to save."
+          fi
