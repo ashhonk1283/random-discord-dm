@@ -1,0 +1,27 @@
+
+name: Register 8ball Command
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  register:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Register Discord command
+        env:
+          BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          APP_ID: ${{ secrets.DISCORD_APPLICATION_ID }}
+        run: |
+          test -n "$BOT_TOKEN"
+          test -n "$APP_ID"
+
+          curl --fail-with-body --silent --show-error \
+            -X POST "https://discord.com/api/v10/applications/${APP_ID}/commands" \
+            -H "Authorization: Bot ${BOT_TOKEN}" \
+            -H "Content-Type: application/json" \
+            -H "User-Agent: DiscordBot (https://discord.com, 1.0)" \
+            --data '{"name":"8ball","description":"Get a random 8-ball answer","type":1,"integration_types":[0],"contexts":[0,1]}'
