@@ -1,0 +1,81 @@
+
+name: Update User Install Commands
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  register:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Update Discord commands
+        env:
+          BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          APP_ID: ${{ secrets.DISCORD_APPLICATION_ID }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import urllib.request
+
+          token = os.environ["BOT_TOKEN"]
+          app_id = os.environ["APP_ID"]
+
+          base = f"https://discord.com/api/v10/applications/{app_id}/commands"
+
+          headers = {
+              "Authorization": f"Bot {token}",
+              "Content-Type": "application/json",
+              "User-Agent": "DiscordBot (https://discord.com, 1.0)"
+          }
+
+          commands = [
+              {
+                  "name": "8ball",
+                  "description": "Get a random 8-ball answer",
+                  "type": 1,
+                  "integration_types": [0, 1],
+                  "contexts": [0, 1, 2]
+              },
+              {
+                  "name": "come-out",
+                  "description": "Make the come-out announcement",
+                  "type": 1,
+                  "integration_types": [0, 1],
+                  "contexts": [0, 1, 2]
+              }
+          ]
+
+          def api(url, method, data=None):
+              body = json.dumps(data).encode() if data is not None else None
+              req = urllib.request.Request(
+                  url, data=body, headers=headers, method=method
+              )
+              with urllib.request.urlopen(req, timeout=30) as response:
+                  return json.loads(response.read())
+
+          existing = api(base, "GET")
+
+          for command in commands:
+              match = next(
+                  (item for item in existing
+                   if item["name"] == command["name"]
+                   and item.get("type", 1) == 1),
+                  None
+              )
+
+              if match:
+                  result = api(
+                      f"{base}/{match['id']}",
+                      "PATCH",
+                      command
+                  )
+              else:
+                  result = api(base, "POST", command)
+
+              print(f"Updated /{result['name']} successfully.")
+
+          PY
