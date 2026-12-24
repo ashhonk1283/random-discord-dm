@@ -50,7 +50,22 @@ jobs:
                   "integration_types": [0, 1],
                   "contexts": [0, 1, 2]
               }
-          ]
+          ]{
+    "name": "morse",
+    "description": "Convert text into Morse code",
+    "type": 1,
+    "integration_types": [0, 1],
+    "contexts": [0, 1, 2],
+    "options": [
+        {
+            "name": "text",
+            "description": "Text to convert into Morse code",
+            "type": 3,
+            "required": True,
+            "max_length": 500
+        }
+    ]
+},
 
           def api(url, method, data=None):
               body = (
