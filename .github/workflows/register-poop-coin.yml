@@ -35,35 +35,40 @@ jobs:
               "User-Agent": "DiscordBot (https://discord.com, 1.0)"
           }
 
-          commands = [
-              {
-                  "name": "poop",
-                  "description": "Say I love poop",
-                  "type": 1,
-                  "integration_types": [0, 1],
-                  "contexts": [0, 1, 2]
-              },
-              {
-                  "name": "coin",
-                  "description": "Flip a weighted coin",
-                  "type": 1,
-                  "integration_types": [0, 1],
-                  "contexts": [0, 1, 2]
-              }
-          ]{
-    "name": "morse",
-    "description": "Convert text into Morse code",
-    "type": 1,
-    "integration_types": [0, 1],
-    "contexts": [0, 1, 2],
-    "options": [
-        {
-            "name": "text",
-            "description": "Text to convert into Morse code",
-            "type": 3,
-            "required": True,
-            "max_length": 500
-        }
+        
+commands = [
+    {
+        "name": "poop",
+        "description": "Say I love poop",
+        "type": 1,
+        "integration_types": [0, 1],
+        "contexts": [0, 1, 2]
+    },
+    {
+        "name": "coin",
+        "description": "Flip a weighted coin",
+        "type": 1,
+        "integration_types": [0, 1],
+        "contexts": [0, 1, 2]
+    },
+    {
+        "name": "morse",
+        "description": "Convert text into Morse code",
+        "type": 1,
+        "integration_types": [0, 1],
+        "contexts": [0, 1, 2],
+        "options": [
+            {
+                "name": "text",
+                "description": "Text to convert into Morse code",
+                "type": 3,
+                "required": True,
+                "max_length": 500
+            }
+        ]
+    }
+]
+
     ]
 },
 
