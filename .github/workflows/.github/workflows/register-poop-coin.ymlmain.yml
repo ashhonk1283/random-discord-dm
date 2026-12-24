@@ -52,20 +52,18 @@ jobs:
               }
           ]
 
-          def api(url, method, data=None):
-              body = (
-                  json.dumps(data).encode()
-                  if data is not None else None
-              )
-              req = urllib.request.Request(
-                  url,
-                  data=body,
-                  headers=headers,
-                  method=method
-              )
-              with urllib.request.urlopen(req, timeout=30) as response:
-                  return json.loads(response.read())
+         def api(url, method="GET", data=None):
+    body = json.dumps(data).encode() if data is not None else None
 
+    req = urllib.request.Request(
+        url,
+        data=body,
+        headers=headers,
+        method=method
+    )
+
+    with urllib.request.urlopen(req, timeout=30) as response:
+        return json.loads(response.read())
           existing = api(base, "GET")
 
           for command in commands:
