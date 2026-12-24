@@ -1,7 +1,6 @@
-```yaml
 name: Register Discord Commands
 
-on:
+"on":
   workflow_dispatch:
 
 permissions:
@@ -24,6 +23,9 @@ jobs:
 
           token = os.environ["BOT_TOKEN"]
           app_id = os.environ["APP_ID"]
+
+          if not token or not app_id:
+              raise SystemExit("Missing Discord secrets")
 
           url = f"https://discord.com/api/v10/applications/{app_id}/commands"
 
@@ -66,7 +68,7 @@ jobs:
               }
           ]
 
-          def api(endpoint, method, data=None):
+          def api(endpoint, method="GET", data=None):
               body = json.dumps(data).encode() if data is not None else None
 
               req = urllib.request.Request(
@@ -79,7 +81,7 @@ jobs:
               with urllib.request.urlopen(req, timeout=30) as response:
                   return json.loads(response.read())
 
-          existing = api(url, "GET")
+          existing = api(url)
 
           for command in commands:
               match = next(
@@ -101,6 +103,4 @@ jobs:
               else:
                   result = api(url, "POST", command)
                   print(f"Created /{result['name']}")
-
           PY
-```
