@@ -105,4 +105,5 @@ for command in commands:
     else:
         result = api(url, "POST", command)
         print(f"Created /{result['name']}")
+                  PY
 
