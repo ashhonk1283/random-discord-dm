@@ -1,5 +1,6 @@
 
-name: Register Poop and Coin Commands
+
+name: Register Discord Commands
 
 on:
   workflow_dispatch:
@@ -10,6 +11,7 @@ permissions:
 jobs:
   register:
     runs-on: ubuntu-latest
+
     steps:
       - name: Register commands
         env:
@@ -24,10 +26,7 @@ jobs:
           token = os.environ["BOT_TOKEN"]
           app_id = os.environ["APP_ID"]
 
-          base = (
-              f"https://discord.com/api/v10/"
-              f"applications/{app_id}/commands"
-          )
+          url = f"https://discord.com/api/v10/applications/{app_id}/commands"
 
           headers = {
               "Authorization": f"Bot {token}",
@@ -35,48 +34,41 @@ jobs:
               "User-Agent": "DiscordBot (https://discord.com, 1.0)"
           }
 
-        
-commands = [
-    {
-        "name": "poop",
-        "description": "Say I love poop",
-        "type": 1,
-        "integration_types": [0, 1],
-        "contexts": [0, 1, 2]
-    },
-    {
-        "name": "coin",
-        "description": "Flip a weighted coin",
-        "type": 1,
-        "integration_types": [0, 1],
-        "contexts": [0, 1, 2]
-    },
-    {
-        "name": "morse",
-        "description": "Convert text into Morse code",
-        "type": 1,
-        "integration_types": [0, 1],
-        "contexts": [0, 1, 2],
-        "options": [
-            {
-                "name": "text",
-                "description": "Text to convert into Morse code",
-                "type": 3,
-                "required": True,
-                "max_length": 500
-            }
-        ]
-    }
-]
+          commands = [
+              {
+                  "name": "poop",
+                  "description": "Say I love poop",
+                  "type": 1,
+                  "integration_types": [0, 1],
+                  "contexts": [0, 1, 2]
+              },
+              {
+                  "name": "coin",
+                  "description": "Flip a weighted coin",
+                  "type": 1,
+                  "integration_types": [0, 1],
+                  "contexts": [0, 1, 2]
+              },
+              {
+                  "name": "morse",
+                  "description": "Convert text into Morse code",
+                  "type": 1,
+                  "integration_types": [0, 1],
+                  "contexts": [0, 1, 2],
+                  "options": [
+                      {
+                          "name": "text",
+                          "description": "Text to convert into Morse code",
+                          "type": 3,
+                          "required": True,
+                          "max_length": 500
+                      }
+                  ]
+              }
+          ]
 
-    ]
-},
-
-          def api(url, method, data=None):
-              body = (
-                  json.dumps(data).encode()
-                  if data is not None else None
-              )
+          def api(method, data=None):
+              body = json.dumps(data).encode() if data is not None else None
               req = urllib.request.Request(
                   url,
                   data=body,
@@ -86,7 +78,7 @@ commands = [
               with urllib.request.urlopen(req, timeout=30) as response:
                   return json.loads(response.read())
 
-          existing = api(base, "GET")
+          existing = api("GET")
 
           for command in commands:
               match = next(
@@ -99,14 +91,13 @@ commands = [
               )
 
               if match:
-                  result = api(
-                      f"{base}/{match['id']}",
-                      "PATCH",
-                      command
-                  )
+                  result = api("PATCH", {
+                      **command,
+                      "id": match["id"]
+                  })
+                  print(f"Updated /{result['name']}")
               else:
-                  result = api(base, "POST", command)
-
-              print(f"Registered /{result['name']} successfully!")
+                  result = api("POST", command)
+                  print(f"Created /{result['name']}")
 
           PY
