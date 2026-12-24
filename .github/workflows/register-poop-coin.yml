@@ -67,37 +67,42 @@ jobs:
               }
           ]
 
-          def api(method, data=None):
-              body = json.dumps(data).encode() if data is not None else None
-              req = urllib.request.Request(
-                  url,
-                  data=body,
-                  headers=headers,
-                  method=method
-              )
-              with urllib.request.urlopen(req, timeout=30) as response:
-                  return json.loads(response.read())
+         
+def api(endpoint, method, data=None):
+    body = json.dumps(data).encode() if data is not None else None
 
-          existing = api("GET")
+    req = urllib.request.Request(
+        endpoint,
+        data=body,
+        headers=headers,
+        method=method
+    )
 
-          for command in commands:
-              match = next(
-                  (
-                      item for item in existing
-                      if item["name"] == command["name"]
-                      and item.get("type", 1) == 1
-                  ),
-                  None
-              )
+    with urllib.request.urlopen(req, timeout=30) as response:
+        return json.loads(response.read())
 
-              if match:
-                  result = api("PATCH", {
-                      **command,
-                      "id": match["id"]
-                  })
-                  print(f"Updated /{result['name']}")
-              else:
-                  result = api("POST", command)
-                  print(f"Created /{result['name']}")
 
-          PY
+existing = api(url, "GET")
+
+
+for command in commands:
+    match = next(
+        (
+            item for item in existing
+            if item["name"] == command["name"]
+            and item.get("type", 1) == 1
+        ),
+        None
+    )
+
+    if match:
+        result = api(
+            f"{url}/{match['id']}",
+            "PATCH",
+            command
+        )
+        print(f"Updated /{result['name']}")
+    else:
+        result = api(url, "POST", command)
+        print(f"Created /{result['name']}")
+
